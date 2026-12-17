@@ -1,0 +1,130 @@
+1)
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.metrics import r2_score
+
+data = pd.read_csv("Salary_Position.csv")
+
+X = data.iloc[:, 1:2].values
+y = data.iloc[:, 2].values
+
+lin_reg = LinearRegression()
+lin_reg.fit(X, y)
+
+y_pred_linear = lin_reg.predict(X)
+r2_linear = r2_score(y, y_pred_linear)
+
+poly = PolynomialFeatures(degree=4)
+X_poly = poly.fit_transform(X)
+
+poly_reg = LinearRegression()
+poly_reg.fit(X_poly, y)
+
+y_pred_poly = poly_reg.predict(X_poly)
+r2_poly = r2_score(y, y_pred_poly)
+
+salary_11_linear = lin_reg.predict([[11]])
+salary_12_linear = lin_reg.predict([[12]])
+
+salary_11_poly = poly_reg.predict(poly.transform([[11]]))
+salary_12_poly = poly_reg.predict(poly.transform([[12]]))
+
+print("Linear Regression R2 Score:", r2_linear)
+print("Polynomial Regression R2 Score:", r2_poly)
+
+if r2_poly > r2_linear:
+    print("Polynomial Regression gives better fitting.")
+else:
+    print("Simple Linear Regression gives better fitting.")
+
+print("\nLinear Regression Predictions")
+print("Level 11 Salary =", salary_11_linear[0])
+print("Level 12 Salary =", salary_12_linear[0])
+
+print("\nPolynomial Regression Predictions")
+print("Level 11 Salary =", salary_11_poly[0])
+print("Level 12 Salary =", salary_12_poly[0])
+
+plt.scatter(X, y, color='blue')
+plt.plot(X, lin_reg.predict(X), color='red')
+plt.title("Simple Linear Regression")
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.show()
+
+plt.scatter(X, y, color='blue')
+
+X_grid = np.arange(min(X), max(X), 0.1)
+X_grid = X_grid.reshape(len(X_grid), 1)
+
+plt.plot(
+    X_grid,
+    poly_reg.predict(poly.transform(X_grid)),
+    color='red'
+)
+
+plt.title("Polynomial Regression")
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.show()
+
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score
+
+data = {
+    'Outlook': ['Sunny','Sunny','Overcast','Rain','Rain','Rain',
+                'Overcast','Sunny','Sunny','Rain','Sunny',
+                'Overcast','Overcast','Rain'],
+    'Temperature': ['Hot','Hot','Hot','Mild','Cool','Cool',
+                    'Cool','Mild','Cool','Mild','Mild',
+                    'Mild','Hot','Mild'],
+    'Humidity': ['High','High','High','High','Normal','Normal',
+                 'Normal','High','Normal','Normal','Normal',
+                 'High','Normal','High'],
+    'Windy': ['False','True','False','False','False','True',
+              'True','False','False','False','True',
+              'True','False','True'],
+    'Play': ['No','No','Yes','Yes','Yes','No',
+             'Yes','No','Yes','Yes','Yes',
+             'Yes','Yes','No']
+}
+
+df = pd.DataFrame(data)
+
+le = LabelEncoder()
+
+for col in df.columns:
+    df[col] = le.fit_transform(df[col])
+
+X = df.drop('Play', axis=1)
+y = df['Play']
+
+model = GaussianNB()
+model.fit(X, y)
+
+y_pred = model.predict(X)
+
+print("Accuracy:", accuracy_score(y, y_pred))
+
+test_data = [[2, 1, 1, 0]]
+
+prediction = model.predict(test_data)
+
+if prediction[0] == 1:
+    print("Prediction: Play Tennis")
+else:
+    print("Prediction: Do Not Play Tennis")

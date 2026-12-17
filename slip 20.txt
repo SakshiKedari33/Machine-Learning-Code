@@ -1,0 +1,130 @@
+1)
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import Ridge, Lasso
+from sklearn.metrics import r2_score, mean_squared_error
+
+data = pd.read_csv("boston_houses.csv")
+
+X = data[['RM']]
+y = data['Price']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+ridge_model = Ridge(alpha=1.0)
+ridge_model.fit(X_train, y_train)
+
+ridge_pred = ridge_model.predict(X_test)
+
+lasso_model = Lasso(alpha=1.0)
+lasso_model.fit(X_train, y_train)
+
+lasso_pred = lasso_model.predict(X_test)
+
+ridge_r2 = r2_score(y_test, ridge_pred)
+lasso_r2 = r2_score(y_test, lasso_pred)
+
+ridge_mse = mean_squared_error(y_test, ridge_pred)
+lasso_mse = mean_squared_error(y_test, lasso_pred)
+
+price_5_rooms_ridge = ridge_model.predict([[5]])
+price_5_rooms_lasso = lasso_model.predict([[5]])
+
+print("Ridge Regression")
+print("R2 Score =", ridge_r2)
+print("MSE =", ridge_mse)
+print("Price for 5 Rooms =", price_5_rooms_ridge[0])
+
+print("\nLasso Regression")
+print("R2 Score =", lasso_r2)
+print("MSE =", lasso_mse)
+print("Price for 5 Rooms =", price_5_rooms_lasso[0])
+
+plt.scatter(X_train, y_train, color='blue')
+plt.plot(X_train, ridge_model.predict(X_train), color='red')
+plt.title("Ridge Regression")
+plt.xlabel("RM")
+plt.ylabel("Price")
+plt.show()
+
+plt.scatter(X_train, y_train, color='blue')
+plt.plot(X_train, lasso_model.predict(X_train), color='green')
+plt.title("Lasso Regression")
+plt.xlabel("RM")
+plt.ylabel("Price")
+plt.show()
+
+print("\nComparison")
+
+if ridge_r2 > lasso_r2:
+    print("Ridge Regression performs better.")
+elif lasso_r2 > ridge_r2:
+    print("Lasso Regression performs better.")
+else:
+    print("Both models perform similarly.")
+
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score
+import matplotlib.pyplot as plt
+
+data = {
+    'Outlook':['Sunny','Sunny','Overcast','Rain','Rain','Rain',
+               'Overcast','Sunny','Sunny','Rain','Sunny',
+               'Overcast','Overcast','Rain'],
+    'Temperature':['Hot','Hot','Hot','Mild','Cool','Cool',
+                   'Cool','Mild','Cool','Mild','Mild',
+                   'Mild','Hot','Mild'],
+    'Humidity':['High','High','High','High','Normal','Normal',
+                'Normal','High','Normal','Normal','Normal',
+                'High','Normal','High'],
+    'Windy':['False','True','False','False','False','True',
+             'True','False','False','False','True',
+             'True','False','True'],
+    'Play':['No','No','Yes','Yes','Yes','No',
+            'Yes','No','Yes','Yes','Yes',
+            'Yes','Yes','No']
+}
+
+df = pd.DataFrame(data)
+
+encoder = LabelEncoder()
+
+for col in df.columns:
+    df[col] = encoder.fit_transform(df[col])
+
+X = df.drop('Play', axis=1)
+y = df['Play']
+
+model = DecisionTreeClassifier(criterion='entropy')
+model.fit(X, y)
+
+y_pred = model.predict(X)
+
+print("Accuracy:", accuracy_score(y, y_pred))
+
+test_data = [[2, 2, 1, 0]]
+
+prediction = model.predict(test_data)
+
+if prediction[0] == 1:
+    print("Prediction: Play Tennis")
+else:
+    print("Prediction: Do Not Play Tennis")
+
+plt.figure(figsize=(10,6))
+plot_tree(model, filled=True)
+plt.show()

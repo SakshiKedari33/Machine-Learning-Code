@@ -1,0 +1,88 @@
+1)
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+import pandas as pd
+import matplotlib.pyplot as plt
+
+iris = load_iris()
+
+X = iris.data
+y = iris.target
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+pca = PCA(n_components=2)
+
+X_pca = pca.fit_transform(X_scaled)
+
+df = pd.DataFrame(
+    data=X_pca,
+    columns=['Principal Component 1', 'Principal Component 2']
+)
+
+df['Target'] = y
+
+print("Explained Variance Ratio:")
+print(pca.explained_variance_ratio_)
+
+plt.figure(figsize=(8, 6))
+
+for target in range(3):
+    plt.scatter(
+        df[df['Target'] == target]['Principal Component 1'],
+        df[df['Target'] == target]['Principal Component 2'],
+        label=iris.target_names[target]
+    )
+
+plt.xlabel('Principal Component 1')
+plt.ylabel('Principal Component 2')
+plt.title('PCA on Iris Dataset')
+plt.legend()
+plt.show()
+
+print("\nTransformed Data:")
+print(df.head())
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import LabelEncoder
+
+iris = load_iris()
+
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['species'] = iris.target_names[iris.target]
+
+print("Original Dataset:")
+print(df.head())
+
+encoder = LabelEncoder()
+df['species_numeric'] = encoder.fit_transform(df['species'])
+
+print("\nDataset After Converting Categorical Values to Numeric:")
+print(df[['species', 'species_numeric']].head())
+
+plt.figure(figsize=(8, 6))
+sns.scatterplot(
+    x='sepal length (cm)',
+    y='petal length (cm)',
+    hue='species',
+    data=df,
+    s=100
+)
+
+plt.title("Scatter Plot of Iris Dataset")
+plt.xlabel("Sepal Length (cm)")
+plt.ylabel("Petal Length (cm)")
+plt.show()

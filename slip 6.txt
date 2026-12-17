@@ -1,0 +1,98 @@
+1)
+import pandas as pd
+from sklearn.datasets import fetch_openml
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+boston = fetch_openml(name='boston', version=1, as_frame=True)
+
+X = boston.data[['RM']]
+y = boston.target.astype(float)
+
+poly = PolynomialFeatures(degree=2)
+
+X_poly = poly.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_poly, y, test_size=0.2, random_state=42
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Intercept:", model.intercept_)
+print("Coefficients:", model.coef_)
+
+print("\nMean Squared Error:", mean_squared_error(y_test, y_pred))
+print("R2 Score:", r2_score(y_test, y_pred))
+
+rm_value = [[6.5]]
+
+rm_poly = poly.transform(rm_value)
+
+predicted_price = model.predict(rm_poly)
+
+print("\nPredicted House Price:", predicted_price[0])
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+df = pd.read_csv("employees.csv")
+
+print("Missing Values Before Cleaning:")
+print(df.isnull().sum())
+
+df = df.dropna()
+
+print("\nMissing Values After Cleaning:")
+print(df.isnull().sum())
+
+X = df[['Income']]
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+wcss = []
+
+for i in range(1, 11):
+    kmeans = KMeans(n_clusters=i, random_state=42, n_init=10)
+    kmeans.fit(X_scaled)
+    wcss.append(kmeans.inertia_)
+
+plt.plot(range(1, 11), wcss, marker='o')
+plt.title('Elbow Method')
+plt.xlabel('Number of Clusters')
+plt.ylabel('WCSS')
+plt.show()
+
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+df['Cluster'] = kmeans.fit_predict(X_scaled)
+
+print("\nEmployee Income Clusters:")
+print(df[['Income', 'Cluster']].head(20))
+
+plt.figure(figsize=(8, 5))
+plt.scatter(df.index, df['Income'], c=df['Cluster'], cmap='viridis')
+plt.xlabel('Employee Index')
+plt.ylabel('Income')
+plt.title('K-Means Clustering of Employees by Income')
+plt.show()
+
+cluster_summary = df.groupby('Cluster')['Income'].agg(['count', 'mean', 'min', 'max'])
+
+print("\nCluster Summary:")
+print(cluster_summary)

@@ -1,0 +1,91 @@
+1)
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import MinMaxScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, LSTM
+
+data = pd.read_csv('Google_Stock_Price_Train.csv')
+dataset = data.iloc[:, 1:2].values
+
+sc = MinMaxScaler(feature_range=(0, 1))
+training_set_scaled = sc.fit_transform(dataset)
+
+X_train = []
+y_train = []
+
+for i in range(60, len(training_set_scaled)):
+    X_train.append(training_set_scaled[i-60:i, 0])
+    y_train.append(training_set_scaled[i, 0])
+
+X_train = np.array(X_train)
+y_train = np.array(y_train)
+
+X_train = np.reshape(X_train, (X_train.shape[0], X_train.shape[1], 1))
+
+model = Sequential()
+model.add(LSTM(units=50, return_sequences=True, input_shape=(X_train.shape[1], 1)))
+model.add(LSTM(units=50))
+model.add(Dense(units=1))
+
+model.compile(optimizer='adam', loss='mean_squared_error')
+model.fit(X_train, y_train, epochs=20, batch_size=32)
+
+last_60_days = training_set_scaled[-60:]
+X_test = np.array([last_60_days[:, 0]])
+X_test = np.reshape(X_test, (X_test.shape[0], X_test.shape[1], 1))
+
+predicted_price_scaled = model.predict(X_test)
+predicted_price = sc.inverse_transform(predicted_price_scaled)
+
+today_price = dataset[-1][0]
+next_day_price = predicted_price[0][0]
+
+print("Today's Price:", today_price)
+print("Predicted Next Day Price:", next_day_price)
+
+if next_day_price > today_price:
+    print("Trend: Increasing")
+elif next_day_price < today_price:
+    print("Trend: Decreasing")
+else:
+    print("Trend: No Change")
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+data = pd.read_csv("house_price.csv")
+
+X = data[['Area']]
+y = data['Price']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+new_area = [[2000]]
+predicted_price = model.predict(new_area)
+
+print("Predicted House Price:", predicted_price[0])
+
+plt.scatter(X, y, color='blue')
+plt.plot(X, model.predict(X), color='red')
+plt.xlabel("Area")
+plt.ylabel("Price")
+plt.title("Simple Linear Regression - House Price Prediction")
+plt.show()

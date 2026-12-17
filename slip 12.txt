@@ -1,0 +1,117 @@
+1)
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+iris = load_iris()
+
+X = iris.data
+y = iris.target
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+knn = KNeighborsClassifier(n_neighbors=5)
+
+knn.fit(X_train, y_train)
+
+y_pred = knn.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+sample = [[5.1, 3.5, 1.4, 0.2]]
+
+prediction = knn.predict(sample)
+
+print("\nPredicted Flower Species:")
+print(iris.target_names[prediction[0]])
+
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.metrics import r2_score
+
+df = pd.read_csv("Salary_positions.csv")
+
+X = df[['Level']]
+y = df['Salary']
+
+linear_model = LinearRegression()
+linear_model.fit(X, y)
+
+y_linear = linear_model.predict(X)
+
+poly = PolynomialFeatures(degree=4)
+X_poly = poly.fit_transform(X)
+
+poly_model = LinearRegression()
+poly_model.fit(X_poly, y)
+
+y_poly = poly_model.predict(X_poly)
+
+linear_r2 = r2_score(y, y_linear)
+poly_r2 = r2_score(y, y_poly)
+
+print("Linear Regression R2 Score:", linear_r2)
+print("Polynomial Regression R2 Score:", poly_r2)
+
+if poly_r2 > linear_r2:
+    print("\nPolynomial Regression fits the data more accurately.")
+else:
+    print("\nLinear Regression fits the data more accurately.")
+
+salary_linear_11 = linear_model.predict([[11]])
+salary_linear_12 = linear_model.predict([[12]])
+
+salary_poly_11 = poly_model.predict(poly.transform([[11]]))
+salary_poly_12 = poly_model.predict(poly.transform([[12]]))
+
+print("\nLinear Regression Predictions")
+print("Salary for Level 11:", salary_linear_11[0])
+print("Salary for Level 12:", salary_linear_12[0])
+
+print("\nPolynomial Regression Predictions")
+print("Salary for Level 11:", salary_poly_11[0])
+print("Salary for Level 12:", salary_poly_12[0])
+
+plt.scatter(X, y, color='blue', label='Actual Data')
+
+plt.plot(X, y_linear, color='red', label='Linear Regression')
+
+X_grid = np.arange(min(X.values), max(X.values) + 2, 0.1)
+X_grid = X_grid.reshape((len(X_grid), 1))
+
+plt.plot(
+    X_grid,
+    poly_model.predict(poly.transform(X_grid)),
+    color='green',
+    label='Polynomial Regression'
+)
+
+plt.title('Salary Prediction: Linear vs Polynomial Regression')
+plt.xlabel('Level')
+plt.ylabel('Salary')
+plt.legend()
+plt.show()

@@ -1,0 +1,59 @@
+1)
+import pandas as pd
+from mlxtend.frequent_patterns import apriori, association_rules
+
+df = pd.read_csv("groceries.csv")
+
+basket = pd.get_dummies(df['Item']).groupby(df['Transaction']).max()
+
+frequent_itemsets = apriori(basket, min_support=0.25, use_colnames=True)
+
+rules = association_rules(frequent_itemsets, metric="confidence", min_threshold=0.5)
+
+print("Frequent Itemsets:")
+print(frequent_itemsets.sort_values(by="support", ascending=False))
+
+print("\nAssociation Rules:")
+print(rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']].sort_values(by='lift', ascending=False))
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import LabelEncoder
+
+iris = load_iris()
+
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['species'] = pd.Categorical.from_codes(iris.target, iris.target_names)
+
+print("Original Dataset:")
+print(df.head())
+
+le = LabelEncoder()
+df['species_numeric'] = le.fit_transform(df['species'])
+
+print("\nDataset After Converting Categorical Values to Numeric:")
+print(df.head())
+
+plt.figure(figsize=(8, 6))
+sns.scatterplot(
+    x='sepal length (cm)',
+    y='petal length (cm)',
+    hue='species',
+    data=df,
+    s=100
+)
+
+plt.title("Scatter Plot of Iris Dataset")
+plt.xlabel("Sepal Length (cm)")
+plt.ylabel("Petal Length (cm)")
+plt.show()

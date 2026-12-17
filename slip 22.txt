@@ -1,0 +1,58 @@
+1)
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+data = pd.read_csv("house_price.csv")
+
+data = data.dropna()
+
+X = data[['Area']]
+y = data['Price']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+area = [[2000]]
+predicted_price = model.predict(area)
+
+print("Predicted House Price:", predicted_price[0])
+
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori, association_rules
+
+data = pd.read_csv("groceries.csv", header=None)
+
+transactions = []
+
+for row in data.values:
+    transactions.append([str(item) for item in row if pd.notna(item)])
+
+te = TransactionEncoder()
+te_data = te.fit(transactions).transform(transactions)
+
+df = pd.DataFrame(te_data, columns=te.columns_)
+
+frequent_items = apriori(df, min_support=0.25, use_colnames=True)
+
+rules = association_rules(frequent_items, metric="confidence", min_threshold=0.5)
+
+print("Frequent Itemsets:")
+print(frequent_items)
+
+print("\nAssociation Rules:")
+print(rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']])

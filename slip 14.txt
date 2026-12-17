@@ -1,0 +1,85 @@
+1)
+import numpy as np
+import matplotlib.pyplot as plt
+from tensorflow.keras.datasets import mnist
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
+from tensorflow.keras.utils import to_categorical
+from tensorflow.keras.preprocessing import image
+
+(X_train, y_train), (X_test, y_test) = mnist.load_data()
+
+X_train = X_train.reshape(X_train.shape[0], 28, 28, 1) / 255.0
+X_test = X_test.reshape(X_test.shape[0], 28, 28, 1) / 255.0
+
+y_train = to_categorical(y_train, 10)
+y_test = to_categorical(y_test, 10)
+
+model = Sequential()
+
+model.add(Conv2D(32, (3,3), activation='relu', input_shape=(28,28,1)))
+model.add(MaxPooling2D((2,2)))
+
+model.add(Conv2D(64, (3,3), activation='relu'))
+model.add(MaxPooling2D((2,2)))
+
+model.add(Flatten())
+model.add(Dense(128, activation='relu'))
+model.add(Dense(10, activation='softmax'))
+
+model.compile(optimizer='adam',
+              loss='categorical_crossentropy',
+              metrics=['accuracy'])
+
+model.fit(X_train, y_train, epochs=5, batch_size=64, validation_data=(X_test, y_test))
+
+loss, accuracy = model.evaluate(X_test, y_test)
+
+print("Test Accuracy:", accuracy)
+
+img = image.load_img("digit.png", color_mode="grayscale", target_size=(28,28))
+img = image.img_to_array(img)
+img = img / 255.0
+img = np.expand_dims(img, axis=0)
+
+prediction = model.predict(img)
+digit = np.argmax(prediction)
+
+print("Predicted Digit:", digit)
+
+plt.imshow(img[0].reshape(28,28), cmap='gray')
+plt.title("Predicted Digit = " + str(digit))
+plt.show()
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+import numpy as np
+
+data = {
+    'Name': ['Amit', 'Rahul', 'Sneha', np.nan, 'Priya'],
+    'Age': [23, np.nan, 21, 24, 22],
+    'Salary': [25000, 30000, np.nan, 28000, 32000]
+}
+
+df = pd.DataFrame(data)
+
+print("Original Dataset:")
+print(df)
+
+print("\nNull Values in Each Column:")
+print(df.isnull().sum())
+
+print("\nTotal Null Values:")
+print(df.isnull().sum().sum())
+
+df_clean = df.dropna()
+
+print("\nDataset After Removing Null Values:")
+print(df_clean)

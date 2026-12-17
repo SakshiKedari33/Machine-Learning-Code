@@ -1,0 +1,124 @@
+1)
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier, VotingClassifier, StackingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+data = pd.read_csv("diabetes.csv")
+
+X = data.drop("Outcome", axis=1)
+y = data["Outcome"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+
+ada = AdaBoostClassifier(
+    estimator=DecisionTreeClassifier(max_depth=1),
+    n_estimators=100,
+    random_state=42
+)
+
+lr = LogisticRegression(max_iter=1000)
+knn = KNeighborsClassifier()
+
+voting = VotingClassifier(
+    estimators=[
+        ('lr', lr),
+        ('rf', rf),
+        ('knn', knn)
+    ],
+    voting='hard'
+)
+
+stacking = StackingClassifier(
+    estimators=[
+        ('rf', rf),
+        ('knn', knn),
+        ('dt', DecisionTreeClassifier())
+    ],
+    final_estimator=LogisticRegression()
+)
+
+models = {
+    "Bagging (Random Forest)": rf,
+    "Boosting (AdaBoost)": ada,
+    "Voting": voting,
+    "Stacking": stacking
+}
+
+results = []
+
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    y_pred = model.predict(X_test)
+
+    acc = accuracy_score(y_test, y_pred)
+    results.append([name, acc])
+
+    print("\n", name)
+    print("Accuracy:", round(acc * 100, 2), "%")
+    print(classification_report(y_test, y_pred))
+
+result_df = pd.DataFrame(results, columns=["Method", "Accuracy"])
+print("\nComparison of Ensemble Methods")
+print(result_df.sort_values(by="Accuracy", ascending=False))
+
+
+
+
+
+
+
+
+
+2)
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+data = {
+    'Area': [1000, 1200, 1500, 1800, 2000, 2200, 2500, 2800, 3000, 3500],
+    'Bedrooms': [2, 2, 3, 3, 3, 4, 4, 4, 5, 5],
+    'Bathrooms': [1, 1, 2, 2, 2, 3, 3, 3, 4, 4],
+    'Price': [200000, 240000, 300000, 360000, 400000, 440000, 500000, 560000, 600000, 700000]
+}
+
+df = pd.DataFrame(data)
+
+X = df[['Area', 'Bedrooms', 'Bathrooms']]
+y = df['Price']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Intercept:", model.intercept_)
+print("Coefficients:", model.coef_)
+
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+
+print("Mean Squared Error:", mse)
+print("R2 Score:", r2)
+
+new_house = [[2600, 4, 3]]
+predicted_price = model.predict(new_house)
+
+print("Predicted House Price:", predicted_price[0])
